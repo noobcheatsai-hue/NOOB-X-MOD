@@ -1,0 +1,1 @@
+python -m PyInstaller --onefile --noconsole --icon=logo.ico --name "NoobXMod" --add-data "templates;templates" --add-data "static;static" --hidden-import bundled_config app.py

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOOB X MOD — DASHBOARD</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: hsl(350 100% 50%);
+      --primary-dim: rgba(255,0,51,0.15);
+      --bg: #0a0a0a;
+      --card-bg: rgba(15,15,15,0.95);
+      --border: rgba(255,0,51,0.3);
+      --text: #e0e0e0;
+      --text-dim: rgba(224,224,224,0.6);
+      --green: #00ff41;
+      --font: 'Share Tech Mono', 'Courier New', monospace;
+    }
+    body {
+      background: var(--bg); color: var(--text); font-family: var(--font);
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 2rem 1rem 3rem; position: relative; overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(to right, rgba(255,0,51,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,0,51,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .wrap { position: relative; z-index: 1; width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 1.2rem; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    /* HEADER */
+    .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .logo h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: 0.1em; }
+    .logo .x { color: var(--primary); text-shadow: 0 0 20px var(--primary), 0 0 40px rgba(255,0,51,0.4); }
+    .logo .noob, .logo .mod { color: #fff; text-shadow: 0 0 8px rgba(255,255,255,0.2); }
+    .logo .tagline { font-size: 0.65rem; letter-spacing: 0.3em; color: var(--primary); opacity: 0.8; margin-top: 0.2rem; }
+    /* CARD */
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 0 20px rgba(255,0,51,0.08), 0 0 1px rgba(255,0,51,0.35), inset 0 0 20px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+    .card h2 { font-size: 1.05rem; color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    /* GRID */
+    .grid { display: grid; grid-template-columns: 1fr; gap: 1.2rem; }
+    @media (min-width: 600px) { .grid { grid-template-columns: 2fr 1fr; } }
+    /* TERMINAL */
+    .terminal { background: rgba(0,0,0,0.7); border: 1px solid rgba(255,0,51,0.18); border-radius: 4px; padding: 1rem; font-size: 0.8rem; line-height: 1.9; }
+    .t-active { color: var(--primary); }
+    .t-ok { color: rgba(224,224,224,0.55); }
+    .t-ready { color: var(--green); margin-top: 0.3rem; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .cursor { display: inline-block; animation: blink 1s step-end infinite; }
+    /* INFO TABLE */
+    .info-table { width: 100%; font-size: 0.8rem; border-collapse: collapse; }
+    .info-table td { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,0,51,0.08); }
+    .info-table tr:last-child td { border-bottom: none; }
+    .info-table td:first-child { color: var(--text-dim); }
+    .info-table td:last-child { color: var(--primary); text-align: right; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* DISCONNECT BTN */
+    .btn-disconnect {
+      background: transparent; border: 1px solid rgba(255,0,51,0.3); color: var(--primary);
+      font-family: var(--font); font-size: 0.75rem; letter-spacing: 0.1em; padding: 0.5rem 1rem;
+      border-radius: 4px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-disconnect:hover { background: rgba(255,0,51,0.1); border-color: var(--primary); box-shadow: 0 0 10px rgba(255,0,51,0.2); }
+    /* CHAT */
+    .chat-box { display: flex; flex-direction: column; gap: 1rem; }
+    .chat-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+    .chat-header h2 { margin-bottom: 0; }
+    .status-badge { margin-left: auto; font-size: 0.65rem; color: rgba(255,0,51,0.5); }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+    .status-badge { animation: pulse 2.2s ease-in-out infinite; }
+    .chat-messages {
+      height: 370px; overflow-y: auto; background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,0,51,0.18); border-radius: 4px;
+      padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem; font-size: 0.82rem;
+    }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,0,51,0.3); border-radius: 2px; }
+    .msg-empty { color: rgba(255,0,51,0.4); text-align: center; margin: auto; }
+    .msg-empty p:last-child { font-size: 0.72rem; margin-top: 0.35rem; }
+    .msg-user {
+      margin-left: auto; max-width: 80%; background: rgba(255,0,51,0.14);
+      border: 1px solid rgba(255,0,51,0.35); color: var(--primary);
+      padding: 0.5rem 0.85rem; border-radius: 6px; white-space: pre-wrap; word-break: break-word; line-height: 1.6;
+    }
+    .msg-ai { max-width: 90%; }
+    .ai-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; gap: 0.5rem; }
+    .ai-label { font-size: 0.67rem; color: var(--text-dim); }
+    .ai-actions { display: flex; gap: 0.3rem; }
+    .ai-body {
+      background: rgba(0,0,0,0.7); border: 1px solid rgba(255,0,51,0.1);
+      padding: 0.55rem 0.85rem; border-radius: 6px; color: var(--text); line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+    }
+    /* CODE BLOCK */
+    .code-block { border-radius: 4px; overflow: hidden; margin: 0.4rem 0; }
+    .code-top { display: flex; align-items: center; justify-content: space-between; padding: 0.3rem 0.7rem; background: rgba(255,0,51,0.1); border-bottom: 1px solid rgba(255,0,51,0.2); font-size: 0.67rem; }
+    .code-top span { color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+    .code-top-btns { display: flex; gap: 0.25rem; }
+    pre { background: rgba(0,0,0,0.85); padding: 0.7rem; overflow-x: auto; font-size: 0.77rem; line-height: 1.55; }
+    pre code { color: var(--green); font-family: var(--font); }
+    /* ACTION BUTTONS */
+    .abtn {
+      background: transparent; border: 1px solid rgba(255,0,51,0.28); color: rgba(255,0,51,0.6);
+      font-family: var(--font); font-size: 0.63rem; padding: 0.18rem 0.45rem; border-radius: 3px;
+      cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em;
+    }
+    .abtn:hover { color: var(--primary); border-color: var(--primary); background: rgba(255,0,51,0.08); }
+    /* CHAT INPUT */
+    .chat-input-row { display: flex; gap: 0.6rem; }
+    .chat-input-row textarea {
+      flex: 1; resize: none; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,0,51,0.28);
+      border-radius: 4px; color: var(--text); font-family: var(--font); font-size: 0.82rem;
+      padding: 0.6rem 0.8rem; outline: none; transition: border-color 0.2s;
+    }
+    .chat-input-row textarea:focus { border-color: var(--primary); }
+    .chat-input-row textarea::placeholder { color: rgba(255,0,51,0.28); }
+    .chat-input-row textarea:disabled { opacity: 0.5; }
+    .send-btn {
+      align-self: flex-end; width: 42px; height: 42px; background: rgba(255,0,51,0.14);
+      border: 1px solid rgba(255,0,51,0.45); color: var(--primary); border-radius: 4px;
+      cursor: pointer; font-size: 1.1rem; transition: all 0.15s;
+    }
+    .send-btn:hover { background: rgba(255,0,51,0.28); }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- HEADER -->
+    <div class="dash-header">
+      <div class="logo">
+        <h1><span class="noob">NOOB</span><span class="x">X</span><span class="mod">MOD</span></h1>
+        <p class="tagline">&gt;_ ACCESS TERMINAL</p>
+      </div>
+      <button class="btn-disconnect" onclick="handleLogout()">&#x2190; DISCONNECT</button>
+    </div>
+
+    <!-- TOP CARDS -->
+    <div class="grid">
+      <div class="card">
+        <h2>&#x25A0; SYSTEM_STATUS</h2>
+        <div class="terminal">
+          <div class="t-active">&gt; INITIALIZING NOOB X MOD...<span class="cursor">_</span></div>
+          <div class="t-ok">&gt; LOADING MODULES [OK]</div>
+          <div class="t-ok">&gt; BYPASSING FIREWALLS [OK]</div>
+          <div class="t-ready" id="welcome-line">&gt; SYSTEM READY. WELCOME, OPERATOR.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>&#x25A0; OPERATOR_INFO</h2>
+        <table class="info-table">
+          <tr><td>ID:</td><td id="info-id">#1</td></tr>
+          <tr><td>ALIAS:</td><td id="info-username">OPERATOR</td></tr>
+          <tr><td>COMMS:</td><td id="info-email">user@system.net</td></tr>
+          <tr><td>CLEARANCE:</td><td>&#x26A1; LEVEL 1</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- AI CHAT -->
+    <div class="card">
+      <div class="chat-header">
+        <h2>&#x25A0; NOOB X MOD</h2>
+        <span class="status-badge" id="status-badge">ONLINE</span>
+      </div>
+
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg-empty" id="empty-msg">
+            <p>&gt; NOOB X MOD AI READY</p>
+            <p>Ask me anything — code, queries, or ideas. I'm listening.</p>
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <textarea id="chat-input" rows="2" placeholder="Type your query... (Enter to send, Shift+Enter for new line)"></textarea>
+          <button class="send-btn" id="send-btn" title="Send">&#x27A4;</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ─── USER INFO ─────────────────────────────────────────────────────────
+    (function loadUser() {
+      try {
+        const u = JSON.parse(sessionStorage.getItem('noobxmod_user') || '{}');
+        if (u.username) {
+          document.getElementById('info-username').textContent = u.username;
+          document.getElementById('info-email').textContent = u.email || 'user@system.net';
+          document.getElementById('info-id').textContent = '#' + (u.id || 1);
+          document.getElementById('welcome-line').textContent = '> SYSTEM READY. WELCOME, ' + u.username.toUpperCase() + '.';
+        }
+      } catch {}
+
+      // Also try fetching from server
+      fetch('/api/auth/me', { credentials: 'include' })
+        .then(r => r.json())
+        .then(u => {
+          if (u && u.username) {
+            document.getElementById('info-username').textContent = u.username;
+            document.getElementById('info-email').textContent = u.email || '';
+            document.getElementById('info-id').textContent = '#' + u.id;
+            document.getElementById('welcome-line').textContent = '> SYSTEM READY. WELCOME, ' + u.username.toUpperCase() + '.';
+            sessionStorage.setItem('noobxmod_user', JSON.stringify(u));
+          }
+        }).catch(() => {});
+    })();
+
+    function handleLogout() {
+      fetch('/logout', { method: 'POST', credentials: 'include' })
+        .then(() => { sessionStorage.clear(); window.location.href = 'login_standalone.html'; })
+        .catch(() => { sessionStorage.clear(); window.location.href = 'login_standalone.html'; });
+    }
+
+    // ─── CHAT ──────────────────────────────────────────────────────────────
+    const messagesEl = document.getElementById('chat-messages');
+    const inputEl = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const emptyMsg = document.getElementById('empty-msg');
+    const statusBadge = document.getElementById('status-badge');
+
+    let history = [];
+    let isStreaming = false;
+
+    const langExt = {
+      javascript:'js', js:'js', typescript:'ts', ts:'ts', python:'py', py:'py',
+      html:'html', css:'css', json:'json', bash:'sh', sh:'sh', shell:'sh',
+      java:'java', c:'c', cpp:'cpp', go:'go', rust:'rs', sql:'sql', yaml:'yml'
+    };
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function extractParts(text) {
+      const parts = [];
+      const re = /```(\w*)\n?([\s\S]*?)```/g;
+      let last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) parts.push({ type:'text', content: text.slice(last, m.index) });
+        parts.push({ type:'code', lang: m[1] || 'text', content: m[2].trimEnd() });
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) parts.push({ type:'text', content: text.slice(last) });
+      return parts;
+    }
+
+    function renderContent(text, live) {
+      let html = '';
+      extractParts(text).forEach(p => {
+        if (p.type === 'text') {
+          html += `<span style="white-space:pre-wrap;">${esc(p.content)}</span>`;
+        } else {
+          const ext = langExt[p.lang.toLowerCase()] || 'txt';
+          const id = 'c' + Math.random().toString(36).slice(2);
+          html += `<div class="code-block">
+            <div class="code-top">
+              <span>${esc(p.lang || 'code')}</span>
+              <div class="code-top-btns">
+                <button class="abtn" onclick="copyCode('${id}',this)">COPY CODE</button>
+                <button class="abtn" onclick="dlCode('${id}','${ext}')">DOWNLOAD</button>
+              </div>
+            </div>
+            <pre><code id="${id}">${esc(p.content)}</code></pre>
+          </div>`;
+        }
+      });
+      if (live) html += '<span style="display:inline-block;animation:blink 1s step-end infinite;color:var(--primary);">_</span>';
+      return html;
+    }
+
+    function scrollDown() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+    function addUserMsg(text) {
+      if (emptyMsg && emptyMsg.parentNode) emptyMsg.remove();
+      const el = document.createElement('div');
+      el.className = 'msg-user';
+      el.textContent = text;
+      messagesEl.appendChild(el);
+      scrollDown();
+    }
+
+    function addAiPlaceholder() {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-ai';
+      const hdr = document.createElement('div');
+      hdr.className = 'ai-header';
+      hdr.innerHTML = '<span class="ai-label">> NOOB X MOD</span><div class="ai-actions" id="tmp-actions"></div>';
+      const body = document.createElement('div');
+      body.className = 'ai-body';
+      wrap.appendChild(hdr);
+      wrap.appendChild(body);
+      messagesEl.appendChild(wrap);
+      scrollDown();
+      return { wrap, body, actionsEl: hdr.querySelector('#tmp-actions') };
+    }
+
+    function finalizeMsg(body, actionsEl, fullText) {
+      body.innerHTML = renderContent(fullText, false);
+      const safeText = fullText.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+      actionsEl.innerHTML = `
+        <button class="abtn" onclick="copyFull(this,'${safeText}')">COPY</button>
+        <button class="abtn" onclick="dlFull('${safeText}')">DOWNLOAD</button>
+      `;
+    }
+
+    function copyCode(id, btn) {
+      const el = document.getElementById(id);
+      if (el) { navigator.clipboard.writeText(el.textContent); flashBtn(btn, 'COPIED!'); }
+    }
+    function dlCode(id, ext) {
+      const el = document.getElementById(id);
+      if (el) dlBlob(el.textContent, `noobxmod_code.${ext}`);
+    }
+    function copyFull(btn, text) { navigator.clipboard.writeText(text); flashBtn(btn, 'COPIED!'); }
+    function dlFull(text) { dlBlob(text, `noobxmod_response_${Date.now()}.txt`); }
+    function dlBlob(content, name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type:'text/plain' }));
+      a.download = name; a.click();
+    }
+    function flashBtn(btn, label) {
+      const orig = btn.textContent;
+      btn.textContent = label;
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text || isStreaming) return;
+
+      isStreaming = true;
+      sendBtn.disabled = true;
+      inputEl.disabled = true;
+      statusBadge.textContent = 'GENERATING...';
+      inputEl.value = '';
+      addUserMsg(text);
+
+      const { wrap, body, actionsEl } = addAiPlaceholder();
+      let full = '';
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ message: text, history })
+        });
+
+        if (!res.ok || !res.body) throw new Error('no stream');
+
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const j = JSON.parse(line.slice(6));
+                if (j.content) { full += j.content; body.innerHTML = renderContent(full, true); scrollDown(); }
+              } catch {}
+            }
+          }
+        }
+      } catch {
+        full = 'ERROR: Could not reach the NOOB X MOD AI server.\n\nMake sure the Python server is running:\n  python app.py';
+        body.textContent = full;
+      }
+
+      history.push({ role:'user', content:text });
+      history.push({ role:'assistant', content:full });
+      finalizeMsg(body, actionsEl, full);
+      scrollDown();
+
+      isStreaming = false;
+      sendBtn.disabled = false;
+      inputEl.disabled = false;
+      inputEl.focus();
+      statusBadge.textContent = 'ONLINE';
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+  </script>
+</body>
+</html>
